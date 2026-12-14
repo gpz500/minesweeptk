@@ -39,8 +39,8 @@ It defines two classes:
 
 Please read the *.py files to obtain more info.
 
-Build for Windows
------------------
+Building the Windows app
+------------------------
 
 To build the Windows executable Minesweeptk.exe and its distribution archive
 from the source tree (Minesweeptk-X.Y), run the following command:
@@ -50,16 +50,78 @@ from the source tree (Minesweeptk-X.Y), run the following command:
 Note: you need py2exe from https://www.py2exe.org/. Tested with Python 3.11 and
 py2exe 0.13.0.0.
 
-Build for macOS
----------------
+## Building the macOS app
 
-To build the Minesweeptk application bundle for macOS, from the source tree
-(Minesweeptk-X.Y), run the following command:
+The macOS application bundle is built with [py2app](https://py2app.readthedocs.io/).
+Building inside a virtual environment keeps the build tools separate from the
+system Python.
 
-    $ python3 setup.py py2app
-    
-Note: you need py2app from https://py2app.readthedocs.io/. Tested with Python 3.11
-and py2app 0.28.6.
+### Prerequisites
+
+- macOS with Python 3 and Tk support. With Homebrew:
+
+  ```sh
+  brew install python python-tk
+  ```
+
+  If you use a specific Python version, install the matching Tk package
+  (for example `python-tk@3.13`) and use that interpreter below.
+
+- Xcode Command Line Tools (needed for `codesign` and `hdiutil`):
+
+  ```sh
+  xcode-select --install
+  ```
+
+### Create and activate the virtual environment
+
+From the project directory:
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+The prompt will show `(.venv)` while the environment is active.
+
+### Install the build tools
+
+```sh
+pip install --upgrade pip setuptools py2app
+```
+
+Verify that Tk is available in the environment:
+
+```sh
+python -c "import tkinter; print(tkinter.TkVersion)"
+```
+
+### Build
+
+```sh
+python setup.py py2app
+```
+
+The application is created in `dist/`, and `setup.py` also packages it
+into a `.dmg` file.
+
+### Leave the virtual environment
+
+```sh
+deactivate
+```
+
+To build again later, only the activation step is needed
+(`source .venv/bin/activate`); there is no need to recreate the environment.
+
+### Troubleshooting
+
+- Remove stale build output before rebuilding: `rm -rf build dist`
+- If the build fails with `No module named 'pkg_resources'`, install an older
+  setuptools in the environment: `pip install "setuptools<81"`
+- If the app fails to start with a *Launch error*, run the executable from a
+  terminal to see the real traceback:
+  `dist/Minesweeptk.app/Contents/MacOS/Minesweeptk`
     
 Install (sources)
 -----------------

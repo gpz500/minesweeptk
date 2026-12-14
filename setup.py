@@ -1,4 +1,4 @@
-import os, glob, shutil, sys
+import os, glob, shutil, sys, platform, subprocess
 
 from Minesweeptk import APP_NAME
 from minesweeper import VERSION
@@ -106,10 +106,10 @@ elif "py2app" in sys.argv:
         data_files = extraFiles,
         options = {
             'py2app': {
-                'iconfile': 'bomb.icns'
+                'iconfile': 'bomb.icns',
+                'includes': ['_math_integer', 'math']
             }
-        },
-        setup_requires = [ 'py2app' ]
+        }
     )
 
     # Copy binary files for Tcl/Tk
@@ -127,17 +127,16 @@ elif "py2app" in sys.argv:
     shutil.copytree(tk_dir, f"dist/{APP_NAME}.app/Contents/lib/{tk_dir.parts[-1]}")
     shutil.copytree(tcl_dir, f"dist/{APP_NAME}.app/Contents/lib/{tcl_dir.parts[-1]}")
 
+    # Resign the bundle after having copied the Tcl/Tk libraries, to avoid issues with Gatekeeper on macOS
+    subprocess.call(['codesign', '--force', '--deep', '--sign', '-', f'dist/{APP_NAME}.app'])
+
     # Put in dist *.txt files
     for file in DOC_FILES:
         shutil.copy( file, 'dist' )
-    
+
     # Create the .dmg file
-    dirname = APP_NAME + " v" + VERSION
-    shutil.move( 'dist', dirname )
-    dmgname = APP_NAME + "-macOS-x86_64-" + VERSION
-    cmdline = "hdiutil create " + dmgname + " -srcfolder \"" + dirname + "\""
-    os.system( cmdline )
-    shutil.rmtree( dirname )
+    dmgname = APP_NAME + "-macOS-" + platform.machine() + "-" + VERSION
+    subprocess.call(["diskutil", "image", "create", "from", "--volumeName", dmgname, 'dist', dmgname + '.dmg'])
     
 else:
 
