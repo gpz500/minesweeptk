@@ -11,6 +11,7 @@ __copyright__ = "Copyright (c) 2012-2019 Alessandro Morgantini"
 __license__ = "Python"
 
 import os
+import sys
 import tkinter              # For GUI stuff
 import tkinter.dialog       # For "Game Over" dialogs
 from tkinter import *       
@@ -45,6 +46,12 @@ options = [ { "nrows": 9, "ncols": 9, "nmines": 10 },
             
 # The filename in '~' where to save the current game
 SAVE_FILE_NAME = os.path.join( os.path.expanduser( "~" ), ".minesweeptk_save" )
+
+#-------------------------------------------------------------------------------
+# A function to know if the program is running as a py2app bundle
+#-------------------------------------------------------------------------------
+def is_py2app():
+    return getattr(sys, "frozen", None) == "macosx_app"
 
 #-------------------------------------------------------------------------------
 # A function to initialize i18n stuff
@@ -990,5 +997,6 @@ if __name__ == '__main__':
         root.geometry(f"{w}x{h}")
         root.update_idletasks()
 
-    root.after(200, force_redraw)
+    if is_py2app():
+        root.after(200, force_redraw)
     root.mainloop()
