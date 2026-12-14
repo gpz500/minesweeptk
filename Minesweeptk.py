@@ -828,6 +828,9 @@ class RootWindow( Tk ):
     def __init__( self ):
         """Init my toplevel window."""
         Tk.__init__( self )
+
+        # Put off the tearoff menus
+        self.option_add( '*tearOff', False )
         
         # Create the images lists
         for name in imagesFilenames:
@@ -874,7 +877,7 @@ class RootWindow( Tk ):
         # Intercept close command from Wm
         self.wm_protocol( "WM_DELETE_WINDOW", self.onQuit )
 		
-		# Intercept Command+Q on Macintosh
+        # Intercept Command+Q on Macintosh
         if self.tk.call( 'tk', 'windowingsystem' ) == "aqua":
             self.createcommand( "exit", self.onQuit )
         
@@ -972,13 +975,20 @@ if __name__ == '__main__':
     
     # Create the root window
     root = RootWindow()
-
-    # Put off the tearoff menus
-    root.option_add( '*tearOff', False )
     
     # Set non resizable
     root.wm_resizable( False, False )
     
     # Start the game
-    root.mainloop()
+    def force_redraw():
+        root.lift()
+        root.focus_force()
+        # Cambia di 1 pixel la geometria e la ripristina: costringe Tk a ridisegnare
+        w, h = root.winfo_width(), root.winfo_height()
+        root.geometry(f"{w}x{h + 1}")
+        root.update_idletasks()
+        root.geometry(f"{w}x{h}")
+        root.update_idletasks()
 
+    root.after(200, force_redraw)
+    root.mainloop()
